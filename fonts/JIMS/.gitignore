@@ -1,0 +1,8 @@
+# JIMS is free to download but is not openly licensed ("All rights reserved",
+# no licence text). Keep the font binaries out of version control so they are
+# not redistributed by accident. See README.md in this folder.
+*.otf
+*.ttf
+*.woff
+*.woff2
+*.zip

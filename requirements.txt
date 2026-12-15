@@ -1,0 +1,5 @@
+# Needed to run Akshara Mudra (Python 3.12).
+Flask>=3.1,<4
+uharfbuzz>=0.57
+fonttools>=4.69
+markdown-it-py>=4.3,<5

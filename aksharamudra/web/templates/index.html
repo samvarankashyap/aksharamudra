@@ -1,0 +1,165 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Akshara Mudra — Telugu book typesetter</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/app.css') }}">
+</head>
+<body>
+  <!-- Top bar: document name, manuscript and settings files, exports. -->
+  <header class="topbar">
+    <div class="brand" title="Akshara Mudra {{ version }}">
+      <span class="brand-mark" lang="te">అ</span>
+      <span class="brand-name">Akshara Mudra</span>
+    </div>
+    <div class="doc-name" id="doc-name" title="The manuscript being typeset"></div>
+    <span class="save-status" id="save-status" title=""></span>
+    <div class="topbar-actions">
+      <button type="button" id="undo" class="button icon" title="Undo (Ctrl+Z)" aria-label="Undo" disabled>↶</button>
+      <button type="button" id="redo" class="button icon" title="Redo (Ctrl+Y)" aria-label="Redo" disabled>↷</button>
+      <span class="divider"></span>
+      <button type="button" id="open-manuscript" class="button" title="Typeset another Markdown file (a copy held in the browser)">Open .md…</button>
+      <button type="button" id="save-settings" class="button" title="Download the current settings as a JSON file">Save settings</button>
+      <button type="button" id="load-settings" class="button" title="Load settings from a JSON file">Load settings…</button>
+      <button type="button" id="reset-settings" class="button" title="Put every setting back to its default">Reset</button>
+      <span class="divider"></span>
+      <span class="export-label">Export</span>
+      <button type="button" class="button primary" data-export="pdf" title="Download the PDF shown in the preview">PDF</button>
+      <button type="button" class="button primary" data-export="idml" title="Download an InDesign IDML file">IDML</button>
+      <button type="button" class="button primary" data-export="package" title="Zip with PDF, IDML, manuscript, settings and fonts">Package</button>
+    </div>
+    <input type="file" id="manuscript-file" accept=".md,.markdown,.txt,text/markdown,text/plain" hidden>
+    <input type="file" id="settings-file" accept=".json,application/json" hidden>
+  </header>
+
+  <main class="workspace">
+    <!-- Left: settings, manuscript editor, akshara inspector. -->
+    <aside class="sidebar">
+      <nav class="tabs" role="tablist">
+        <button type="button" class="tab active" data-tab="settings" role="tab" title="Settings for the whole book">Book</button>
+        <button type="button" class="tab" data-tab="selection" role="tab" title="Formatting for the selected text or paragraphs only">Selection</button>
+        <button type="button" class="tab" data-tab="manuscript" role="tab">Manuscript</button>
+        <button type="button" class="tab" data-tab="aksharas" role="tab">Aksharas</button>
+        <button type="button" class="tab" data-tab="history" role="tab" title="Saved versions of the manuscript">History</button>
+      </nav>
+
+      <section class="panel active" data-panel="settings">
+        <div class="panel-tools">
+          <input type="search" id="settings-filter" placeholder="Filter settings…" aria-label="Filter settings">
+          <label class="inline" title="Unit used to show lengths">Units
+            <select id="length-unit">
+              <option value="pt">pt</option>
+              <option value="mm">mm</option>
+              <option value="in">in</option>
+            </select>
+          </label>
+          <label class="inline"><input type="checkbox" id="show-advanced"> Advanced</label>
+        </div>
+        <div id="settings-form" class="settings-form"></div>
+      </section>
+
+      <!-- Formatting for what is selected in the preview only. -->
+      <section class="panel" data-panel="selection">
+        <div class="panel-tools">
+          <span class="hint" id="selection-summary" lang="te"></span>
+        </div>
+        <div class="panel-tools">
+          <button type="button" id="edit-paragraph" class="button small" title="Retype this paragraph in place (double-click it, or press Enter)" disabled>✎ Edit paragraph text</button>
+        </div>
+        <div class="scopes" id="selection-scopes"></div>
+        <div class="settings-form local-form">
+          <div id="local-form"></div>
+          <div class="local-list">
+            <div class="local-list-head">
+              <span id="local-list-title"></span>
+              <button type="button" id="clear-local" class="button small" hidden>Remove all</button>
+            </div>
+            <ul id="local-changes"></ul>
+          </div>
+        </div>
+      </section>
+
+      <section class="panel" data-panel="manuscript">
+        <div class="panel-tools">
+          <span class="hint" id="manuscript-hint">Markdown. The preview follows as you type.</span>
+          <button type="button" id="download-manuscript" class="button small" title="Download the manuscript as a Markdown file">Download .md</button>
+          <button type="button" id="revert-manuscript" class="button small" title="Read the manuscript from its file again">Reload file</button>
+        </div>
+        <textarea id="manuscript" class="manuscript" lang="te" spellcheck="false"></textarea>
+      </section>
+
+      <section class="panel" data-panel="aksharas">
+        <div class="panel-tools">
+          <span class="hint">See how text is cut into aksharas — the units that letter spacing and line division respect.</span>
+        </div>
+        <textarea id="akshara-text" class="akshara-text" lang="te" rows="3" spellcheck="false"></textarea>
+        <div id="akshara-summary" class="akshara-summary"></div>
+        <div id="akshara-units" class="akshara-units" lang="te"></div>
+      </section>
+
+      <!-- Saved versions of the manuscript and its settings. -->
+      <section class="panel" data-panel="history">
+        <div class="panel-tools">
+          <span class="hint" id="versions-status"></span>
+        </div>
+        <div class="version-save">
+          <input type="text" id="version-note" placeholder="Note for this version (optional)" lang="te" maxlength="200">
+          <button type="button" id="save-version" class="button small primary" title="Keep the present state as a version">Save version</button>
+        </div>
+        <div class="versions">
+          <ul id="versions-list"></ul>
+          <div id="version-diff" class="version-diff"></div>
+        </div>
+      </section>
+    </aside>
+
+    <!-- Right: the live PDF preview. -->
+    <section class="stage">
+      <div class="stage-tools">
+        <button type="button" id="zoom-out" class="button small" title="Zoom out">−</button>
+        <select id="zoom" aria-label="Zoom">
+          <option value="fit-width">Fit width</option>
+          <option value="fit-page" selected>Fit page</option>
+          <option value="0.75">75%</option>
+          <option value="1">100%</option>
+          <option value="1.25">125%</option>
+          <option value="1.5">150%</option>
+          <option value="2">200%</option>
+          <option value="3">300%</option>
+        </select>
+        <button type="button" id="zoom-in" class="button small" title="Zoom in">+</button>
+        <select id="view-mode" aria-label="Page arrangement">
+          <option value="spread" selected>Spreads</option>
+          <option value="single">Single pages</option>
+        </select>
+        <span class="page-indicator" id="page-indicator"></span>
+        <span class="stage-hint">Click or drag to format just that text · double-click a paragraph to edit it</span>
+        <span class="spacer"></span>
+        <span class="busy" id="busy" hidden>Typesetting…</span>
+        <span class="timing" id="timing"></span>
+      </div>
+      <div class="error-banner" id="error-banner" hidden></div>
+      <!-- Shown when another program changed the manuscript file. -->
+      <div class="conflict-bar" id="conflict-bar" hidden>
+        <span id="conflict-text"></span>
+        <button type="button" id="conflict-reload" class="button small">Load the file's text</button>
+        <button type="button" id="conflict-overwrite" class="button small">Keep mine and overwrite the file</button>
+      </div>
+      <div class="viewport" id="viewport" tabindex="0"></div>
+      <div class="problems" id="problems" hidden></div>
+    </section>
+  </main>
+
+  <footer class="statusbar">
+    <span id="stats" class="stats"></span>
+    <span class="spacer"></span>
+    <button type="button" id="problems-toggle" class="problems-toggle" hidden></button>
+  </footer>
+
+  <!-- Script errors are collected here so that a broken page says why. -->
+  <pre id="js-errors" class="js-errors" hidden></pre>
+
+  <script type="module" src="{{ url_for('static', filename='js/app.js') }}"></script>
+</body>
+</html>

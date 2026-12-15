@@ -1,0 +1,646 @@
+[
+  {
+    "id": "demy-1-8",
+    "name": "Demy 1/8",
+    "aliases": [
+      "1/8 Demy",
+      "1/8th Demy",
+      "Demy octavo",
+      "Double Demy 1/16",
+      "Digest",
+      "5.5 x 8.5"
+    ],
+    "category": "indian-trade",
+    "width_mm": 139.7,
+    "height_mm": 215.9,
+    "width_in": 5.5,
+    "height_in": 8.5,
+    "width_pt": 396.0,
+    "height_pt": 612.0,
+    "parent_sheet": "Demy 17.5 x 22.5 in",
+    "trimmed": true,
+    "notes": "Customary Indian trade size; presses differ by a few millimetres, so confirm the trim with your printer. The most common size for Telugu fiction and poetry.",
+    "sources": [
+      "Traditional British printing sheets: Crown 15 x 20 in, Demy 17.5 x 22.5 in, Royal 20 x 25 in; an octavo (1/8) page is a quarter of each side"
+    ],
+    "default_margins_pt": {
+      "top": 54.0,
+      "bottom": 60.0,
+      "inside": 54.0,
+      "outside": 45.0
+    },
+    "default_body_pt": 11.5,
+    "default_leading_pt": 17.0
+  },
+  {
+    "id": "crown-1-8",
+    "name": "Crown 1/8",
+    "aliases": [
+      "1/8 Crown",
+      "Crown octavo",
+      "Standard Crown",
+      "Double Crown 1/16",
+      "5 x 7.5"
+    ],
+    "category": "indian-trade",
+    "width_mm": 127.0,
+    "height_mm": 190.5,
+    "width_in": 5.0,
+    "height_in": 7.5,
+    "width_pt": 360.0,
+    "height_pt": 540.0,
+    "parent_sheet": "Crown 15 x 20 in",
+    "trimmed": false,
+    "notes": "A quarter of each side of a Crown sheet, before trimming. Customary Indian trade size; presses differ by a few millimetres, so confirm the trim with your printer.",
+    "sources": [
+      "Traditional British printing sheets: Crown 15 x 20 in, Demy 17.5 x 22.5 in, Royal 20 x 25 in; an octavo (1/8) page is a quarter of each side"
+    ],
+    "default_margins_pt": {
+      "top": 45.0,
+      "bottom": 51.0,
+      "inside": 46.0,
+      "outside": 38.0
+    },
+    "default_body_pt": 11.0,
+    "default_leading_pt": 16.0
+  },
+  {
+    "id": "crown-1-8-trimmed",
+    "name": "Crown 1/8 (trimmed)",
+    "aliases": [
+      "Crown 1/8 trimmed",
+      "4.75 x 7.25"
+    ],
+    "category": "indian-trade",
+    "width_mm": 120.6,
+    "height_mm": 184.1,
+    "width_in": 4.75,
+    "height_in": 7.25,
+    "width_pt": 342.0,
+    "height_pt": 522.0,
+    "parent_sheet": "Crown 15 x 20 in",
+    "trimmed": true,
+    "notes": "Crown 1/8 after a typical trim. Customary Indian trade size; presses differ by a few millimetres, so confirm the trim with your printer.",
+    "sources": [
+      "Traditional British printing sheets: Crown 15 x 20 in, Demy 17.5 x 22.5 in, Royal 20 x 25 in; an octavo (1/8) page is a quarter of each side"
+    ],
+    "default_margins_pt": {
+      "top": 45.5,
+      "bottom": 50.5,
+      "inside": 46.0,
+      "outside": 38.5
+    },
+    "default_body_pt": 10.5,
+    "default_leading_pt": 15.5
+  },
+  {
+    "id": "royal-1-8",
+    "name": "Royal 1/8",
+    "aliases": [
+      "1/8 Royal",
+      "Royal octavo",
+      "6.25 x 9.5"
+    ],
+    "category": "indian-trade",
+    "width_mm": 158.8,
+    "height_mm": 241.3,
+    "width_in": 6.25,
+    "height_in": 9.5,
+    "width_pt": 450.0,
+    "height_pt": 684.0,
+    "parent_sheet": "Royal 20 x 25 in",
+    "trimmed": true,
+    "notes": "Customary Indian trade size; presses differ by a few millimetres, so confirm the trim with your printer.",
+    "sources": [
+      "Traditional British printing sheets: Crown 15 x 20 in, Demy 17.5 x 22.5 in, Royal 20 x 25 in; an octavo (1/8) page is a quarter of each side"
+    ],
+    "default_margins_pt": {
+      "top": 59.5,
+      "bottom": 66.5,
+      "inside": 61.0,
+      "outside": 50.5
+    },
+    "default_body_pt": 12.0,
+    "default_leading_pt": 18.0
+  },
+  {
+    "id": "demy-1-4",
+    "name": "Demy 1/4",
+    "aliases": [
+      "1/4 Demy",
+      "Demy quarto",
+      "US Letter",
+      "Letter",
+      "8.5 x 11"
+    ],
+    "category": "indian-trade",
+    "width_mm": 215.9,
+    "height_mm": 279.4,
+    "width_in": 8.5,
+    "height_in": 11.0,
+    "width_pt": 612.0,
+    "height_pt": 792.0,
+    "parent_sheet": "Demy 17.5 x 22.5 in",
+    "trimmed": true,
+    "notes": "Customary Indian trade size; presses differ by a few millimetres, so confirm the trim with your printer. Same as US Letter.",
+    "sources": [
+      "Traditional British printing sheets: Crown 15 x 20 in, Demy 17.5 x 22.5 in, Royal 20 x 25 in; an octavo (1/8) page is a quarter of each side"
+    ],
+    "default_margins_pt": {
+      "top": 69.0,
+      "bottom": 77.0,
+      "inside": 82.5,
+      "outside": 68.5
+    },
+    "default_body_pt": 12.5,
+    "default_leading_pt": 19.0
+  },
+  {
+    "id": "crown-1-4",
+    "name": "Crown 1/4",
+    "aliases": [
+      "1/4 Crown",
+      "Crown quarto",
+      "7.25 x 9.5"
+    ],
+    "category": "indian-trade",
+    "width_mm": 184.1,
+    "height_mm": 241.3,
+    "width_in": 7.25,
+    "height_in": 9.5,
+    "width_pt": 522.0,
+    "height_pt": 684.0,
+    "parent_sheet": "Crown 15 x 20 in",
+    "trimmed": true,
+    "notes": "Customary Indian trade size; presses differ by a few millimetres, so confirm the trim with your printer.",
+    "sources": [
+      "Traditional British printing sheets: Crown 15 x 20 in, Demy 17.5 x 22.5 in, Royal 20 x 25 in; an octavo (1/8) page is a quarter of each side"
+    ],
+    "default_margins_pt": {
+      "top": 59.5,
+      "bottom": 66.5,
+      "inside": 70.5,
+      "outside": 58.5
+    },
+    "default_body_pt": 12.5,
+    "default_leading_pt": 19.0
+  },
+  {
+    "id": "demy-1-16",
+    "name": "Demy 1/16",
+    "aliases": [
+      "1/16 Demy",
+      "Pocket"
+    ],
+    "category": "indian-trade",
+    "width_mm": 107.9,
+    "height_mm": 139.7,
+    "width_in": 4.25,
+    "height_in": 5.5,
+    "width_pt": 306.0,
+    "height_pt": 396.0,
+    "parent_sheet": "Demy 17.5 x 22.5 in",
+    "trimmed": true,
+    "notes": "Pocket size. Customary Indian trade size; presses differ by a few millimetres, so confirm the trim with your printer.",
+    "sources": [
+      "Traditional British printing sheets: Crown 15 x 20 in, Demy 17.5 x 22.5 in, Royal 20 x 25 in; an octavo (1/8) page is a quarter of each side"
+    ],
+    "default_margins_pt": {
+      "top": 34.5,
+      "bottom": 38.5,
+      "inside": 41.5,
+      "outside": 34.5
+    },
+    "default_body_pt": 10.5,
+    "default_leading_pt": 15.5
+  },
+  {
+    "id": "crown-1-16",
+    "name": "Crown 1/16",
+    "aliases": [
+      "1/16 Crown"
+    ],
+    "category": "indian-trade",
+    "width_mm": 95.2,
+    "height_mm": 127.0,
+    "width_in": 3.75,
+    "height_in": 5.0,
+    "width_pt": 270.0,
+    "height_pt": 360.0,
+    "parent_sheet": "Crown 15 x 20 in",
+    "trimmed": false,
+    "notes": "Small pocket size. Customary Indian trade size; presses differ by a few millimetres, so confirm the trim with your printer.",
+    "sources": [
+      "Traditional British printing sheets: Crown 15 x 20 in, Demy 17.5 x 22.5 in, Royal 20 x 25 in; an octavo (1/8) page is a quarter of each side"
+    ],
+    "default_margins_pt": {
+      "top": 31.5,
+      "bottom": 35.0,
+      "inside": 36.5,
+      "outside": 30.0
+    },
+    "default_body_pt": 10.0,
+    "default_leading_pt": 14.5
+  },
+  {
+    "id": "a4",
+    "name": "A4",
+    "aliases": [
+      "ISO A4"
+    ],
+    "category": "iso",
+    "width_mm": 210.0,
+    "height_mm": 297.0,
+    "width_in": 8.27,
+    "height_in": 11.69,
+    "width_pt": 595.28,
+    "height_pt": 841.89,
+    "parent_sheet": "A0",
+    "trimmed": true,
+    "notes": "",
+    "sources": [
+      "ISO 216 (A and B series paper sizes)"
+    ],
+    "default_margins_pt": {
+      "top": 73.0,
+      "bottom": 81.5,
+      "inside": 80.5,
+      "outside": 66.5
+    },
+    "default_body_pt": 12.5,
+    "default_leading_pt": 19.0
+  },
+  {
+    "id": "a5",
+    "name": "A5",
+    "aliases": [
+      "ISO A5"
+    ],
+    "category": "iso",
+    "width_mm": 148.0,
+    "height_mm": 210.0,
+    "width_in": 5.83,
+    "height_in": 8.27,
+    "width_pt": 419.53,
+    "height_pt": 595.28,
+    "parent_sheet": "A0",
+    "trimmed": true,
+    "notes": "",
+    "sources": [
+      "ISO 216 (A and B series paper sizes)"
+    ],
+    "default_margins_pt": {
+      "top": 54.0,
+      "bottom": 60.0,
+      "inside": 56.0,
+      "outside": 46.0
+    },
+    "default_body_pt": 11.5,
+    "default_leading_pt": 17.0
+  },
+  {
+    "id": "a6",
+    "name": "A6",
+    "aliases": [
+      "ISO A6"
+    ],
+    "category": "iso",
+    "width_mm": 105.0,
+    "height_mm": 148.0,
+    "width_in": 4.13,
+    "height_in": 5.83,
+    "width_pt": 297.64,
+    "height_pt": 419.53,
+    "parent_sheet": "A0",
+    "trimmed": true,
+    "notes": "",
+    "sources": [
+      "ISO 216 (A and B series paper sizes)"
+    ],
+    "default_margins_pt": {
+      "top": 36.5,
+      "bottom": 40.5,
+      "inside": 40.0,
+      "outside": 33.5
+    },
+    "default_body_pt": 10.0,
+    "default_leading_pt": 14.5
+  },
+  {
+    "id": "b5",
+    "name": "B5",
+    "aliases": [
+      "ISO B5"
+    ],
+    "category": "iso",
+    "width_mm": 176.0,
+    "height_mm": 250.0,
+    "width_in": 6.93,
+    "height_in": 9.84,
+    "width_pt": 498.9,
+    "height_pt": 708.66,
+    "parent_sheet": "B0",
+    "trimmed": true,
+    "notes": "",
+    "sources": [
+      "ISO 216 (A and B series paper sizes)"
+    ],
+    "default_margins_pt": {
+      "top": 61.5,
+      "bottom": 68.5,
+      "inside": 67.5,
+      "outside": 56.0
+    },
+    "default_body_pt": 12.0,
+    "default_leading_pt": 18.0
+  },
+  {
+    "id": "b6",
+    "name": "B6",
+    "aliases": [
+      "ISO B6"
+    ],
+    "category": "iso",
+    "width_mm": 125.0,
+    "height_mm": 176.0,
+    "width_in": 4.92,
+    "height_in": 6.93,
+    "width_pt": 354.33,
+    "height_pt": 498.9,
+    "parent_sheet": "B0",
+    "trimmed": true,
+    "notes": "",
+    "sources": [
+      "ISO 216 (A and B series paper sizes)"
+    ],
+    "default_margins_pt": {
+      "top": 43.5,
+      "bottom": 48.5,
+      "inside": 48.0,
+      "outside": 39.5
+    },
+    "default_body_pt": 11.0,
+    "default_leading_pt": 16.0
+  },
+  {
+    "id": "uk-a-format",
+    "name": "A format",
+    "aliases": [
+      "A-format",
+      "Mass-market paperback (UK)"
+    ],
+    "category": "uk-trade",
+    "width_mm": 111.0,
+    "height_mm": 178.0,
+    "width_in": 4.37,
+    "height_in": 7.01,
+    "width_pt": 314.65,
+    "height_pt": 504.57,
+    "parent_sheet": "",
+    "trimmed": true,
+    "notes": "UK mass-market paperback.",
+    "sources": [
+      "Standard UK trade paperback and hardback trims (A format, B format, Demy, Royal)"
+    ],
+    "default_margins_pt": {
+      "top": 44.0,
+      "bottom": 49.0,
+      "inside": 42.5,
+      "outside": 35.0
+    },
+    "default_body_pt": 10.5,
+    "default_leading_pt": 15.5
+  },
+  {
+    "id": "uk-b-format",
+    "name": "B format",
+    "aliases": [
+      "B-format"
+    ],
+    "category": "uk-trade",
+    "width_mm": 129.0,
+    "height_mm": 198.0,
+    "width_in": 5.08,
+    "height_in": 7.8,
+    "width_pt": 365.67,
+    "height_pt": 561.26,
+    "parent_sheet": "",
+    "trimmed": true,
+    "notes": "UK trade paperback.",
+    "sources": [
+      "Standard UK trade paperback and hardback trims (A format, B format, Demy, Royal)"
+    ],
+    "default_margins_pt": {
+      "top": 49.0,
+      "bottom": 54.5,
+      "inside": 49.5,
+      "outside": 41.0
+    },
+    "default_body_pt": 11.0,
+    "default_leading_pt": 16.0
+  },
+  {
+    "id": "uk-demy",
+    "name": "Demy (UK trade)",
+    "aliases": [
+      "Demy 8vo",
+      "UK Demy"
+    ],
+    "category": "uk-trade",
+    "width_mm": 138.0,
+    "height_mm": 216.0,
+    "width_in": 5.43,
+    "height_in": 8.5,
+    "width_pt": 391.18,
+    "height_pt": 612.28,
+    "parent_sheet": "Demy",
+    "trimmed": true,
+    "notes": "Trimmed Demy octavo as used by UK publishers.",
+    "sources": [
+      "Standard UK trade paperback and hardback trims (A format, B format, Demy, Royal)"
+    ],
+    "default_margins_pt": {
+      "top": 53.5,
+      "bottom": 59.5,
+      "inside": 53.0,
+      "outside": 44.0
+    },
+    "default_body_pt": 11.5,
+    "default_leading_pt": 17.0
+  },
+  {
+    "id": "uk-royal",
+    "name": "Royal (UK trade)",
+    "aliases": [
+      "Royal 8vo",
+      "UK Royal"
+    ],
+    "category": "uk-trade",
+    "width_mm": 156.0,
+    "height_mm": 234.0,
+    "width_in": 6.14,
+    "height_in": 9.21,
+    "width_pt": 442.2,
+    "height_pt": 663.31,
+    "parent_sheet": "Royal",
+    "trimmed": true,
+    "notes": "Trimmed Royal octavo as used by UK publishers.",
+    "sources": [
+      "Standard UK trade paperback and hardback trims (A format, B format, Demy, Royal)"
+    ],
+    "default_margins_pt": {
+      "top": 57.5,
+      "bottom": 64.5,
+      "inside": 59.5,
+      "outside": 49.5
+    },
+    "default_body_pt": 11.5,
+    "default_leading_pt": 17.0
+  },
+  {
+    "id": "us-5x8",
+    "name": "5 × 8 in",
+    "aliases": [
+      "5x8",
+      "5 x 8"
+    ],
+    "category": "us-trade",
+    "width_mm": 127.0,
+    "height_mm": 203.2,
+    "width_in": 5.0,
+    "height_in": 8.0,
+    "width_pt": 360.0,
+    "height_pt": 576.0,
+    "parent_sheet": "",
+    "trimmed": true,
+    "notes": "",
+    "sources": [
+      "Standard US trade trim sizes as offered by US book printers"
+    ],
+    "default_margins_pt": {
+      "top": 50.0,
+      "bottom": 56.0,
+      "inside": 48.5,
+      "outside": 40.5
+    },
+    "default_body_pt": 11.0,
+    "default_leading_pt": 16.0
+  },
+  {
+    "id": "us-5-25x8",
+    "name": "5.25 × 8 in",
+    "aliases": [
+      "5.25x8",
+      "5.25 x 8"
+    ],
+    "category": "us-trade",
+    "width_mm": 133.3,
+    "height_mm": 203.2,
+    "width_in": 5.25,
+    "height_in": 8.0,
+    "width_pt": 378.0,
+    "height_pt": 576.0,
+    "parent_sheet": "",
+    "trimmed": true,
+    "notes": "",
+    "sources": [
+      "Standard US trade trim sizes as offered by US book printers"
+    ],
+    "default_margins_pt": {
+      "top": 50.0,
+      "bottom": 56.0,
+      "inside": 51.0,
+      "outside": 42.5
+    },
+    "default_body_pt": 11.0,
+    "default_leading_pt": 16.0
+  },
+  {
+    "id": "us-6x9",
+    "name": "6 × 9 in",
+    "aliases": [
+      "6x9",
+      "6 x 9",
+      "US Trade"
+    ],
+    "category": "us-trade",
+    "width_mm": 152.4,
+    "height_mm": 228.6,
+    "width_in": 6.0,
+    "height_in": 9.0,
+    "width_pt": 432.0,
+    "height_pt": 648.0,
+    "parent_sheet": "",
+    "trimmed": true,
+    "notes": "The usual US trade paperback and hardback size.",
+    "sources": [
+      "Standard US trade trim sizes as offered by US book printers"
+    ],
+    "default_margins_pt": {
+      "top": 56.5,
+      "bottom": 63.0,
+      "inside": 58.5,
+      "outside": 48.5
+    },
+    "default_body_pt": 11.5,
+    "default_leading_pt": 17.0
+  },
+  {
+    "id": "us-7x10",
+    "name": "7 × 10 in",
+    "aliases": [
+      "7x10",
+      "7 x 10"
+    ],
+    "category": "us-trade",
+    "width_mm": 177.8,
+    "height_mm": 254.0,
+    "width_in": 7.0,
+    "height_in": 10.0,
+    "width_pt": 504.0,
+    "height_pt": 720.0,
+    "parent_sheet": "",
+    "trimmed": true,
+    "notes": "",
+    "sources": [
+      "Standard US trade trim sizes as offered by US book printers"
+    ],
+    "default_margins_pt": {
+      "top": 62.5,
+      "bottom": 70.0,
+      "inside": 68.0,
+      "outside": 56.5
+    },
+    "default_body_pt": 12.0,
+    "default_leading_pt": 18.0
+  },
+  {
+    "id": "us-mass-market",
+    "name": "Mass market 4.25 × 6.87 in",
+    "aliases": [
+      "Mass market",
+      "4.25 x 6.87"
+    ],
+    "category": "us-trade",
+    "width_mm": 107.9,
+    "height_mm": 174.5,
+    "width_in": 4.25,
+    "height_in": 6.87,
+    "width_pt": 306.0,
+    "height_pt": 494.64,
+    "parent_sheet": "",
+    "trimmed": true,
+    "notes": "US mass-market paperback.",
+    "sources": [
+      "Standard US trade trim sizes as offered by US book printers"
+    ],
+    "default_margins_pt": {
+      "top": 43.0,
+      "bottom": 48.0,
+      "inside": 41.5,
+      "outside": 34.5
+    },
+    "default_body_pt": 10.5,
+    "default_leading_pt": 15.5
+  }
+]

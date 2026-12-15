@@ -1,0 +1,18 @@
+# Python
+.venv/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+
+# Editing history and saved settings that the application keeps beside a
+# manuscript (see "Version history" in README.md). Local working state.
+.aksharamudra/
+
+# Rendered books. Made by `python -m aksharamudra render ...`; the PDFs embed
+# glyphs of whatever fonts were used, including fonts that may not be passed on.
+output/
+
+# Editors and operating systems
+.vscode/
+.idea/
+.DS_Store
