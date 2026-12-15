@@ -20,6 +20,7 @@ from ..local import local_schema
 from ..pipeline import Typesetter
 from ..presets import CUSTOM_PRESET_ID
 from ..settings import Settings
+from ..settings_record import SettingsRecord
 from ..text.akshara import AksharaTokenizer, TokenizerOptions
 from ..text.units import UnitKind
 
@@ -88,6 +89,7 @@ class PreviewService:
             "version": __version__,
             "schema": Settings.schema(),
             "defaults": self.typesetter.default_settings().to_dict(),
+            "retired_defaults": SettingsRecord().retired_for_browser(),
             "presets": self.typesetter.catalog.describe(),
             "custom_preset": CUSTOM_PRESET_ID,
             "fonts": self.typesetter.registry.describe(),

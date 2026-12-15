@@ -4,9 +4,17 @@
  * Settings are a two-level object, `{group: {field: value}}`, exactly as
  * the server's `Settings.to_dict()` produces them.  The store is the single
  * place that changes them; the form and the preview both listen to it.
+ *
+ * The browser remembers only the settings that differ from the defaults.
+ * Remembering all of them would freeze every setting at the value it had
+ * that day, and a better default in a later release would never arrive.
+ * (The server keeps a manuscript's settings in the same way; see
+ * `aksharamudra/settings_record.py`.)
  */
 
-const SETTINGS_KEY = "aksharamudra.settings.v1";
+const SETTINGS_KEY = "aksharamudra.settings.v2";
+/** Where earlier releases kept the settings, all of them. */
+const OLD_SETTINGS_KEY = "aksharamudra.settings.v1";
 const MANUSCRIPT_KEY = "aksharamudra.manuscript.v1";
 const VIEW_KEY = "aksharamudra.view.v1";
 /** Key of the per-selection formatting inside the settings object. */
@@ -39,12 +47,35 @@ function copy(value) {
 
 /** Holds the current settings and tells listeners when they change. */
 export class SettingsStore {
-  /** @param {Object} defaults  the server's default settings */
-  constructor(defaults) {
+  /**
+   * @param {Object} defaults  the server's default settings
+   * @param {Object} [retired] former defaults, `{group: {field: [values]}}`
+   */
+  constructor(defaults, retired = {}) {
     this.defaults = copy(defaults);
     this.values = copy(defaults);
     this._listeners = new Set();
-    this.merge(load(SETTINGS_KEY, {}), { silent: true });
+    this.merge(SettingsStore.remembered(retired), { silent: true });
+  }
+
+  /**
+   * The settings this browser remembers.  Those kept by an earlier release
+   * were complete; a value in them that equals a former default was never
+   * chosen by the user, so it is left out and today's default applies.
+   */
+  static remembered(retired) {
+    const kept = load(SETTINGS_KEY, null);
+    if (kept !== null) return kept;
+    const old = load(OLD_SETTINGS_KEY, null);
+    if (!old || typeof old !== "object") return {};
+    for (const [group, fields] of Object.entries(retired || {})) {
+      if (!old[group] || typeof old[group] !== "object") continue;
+      for (const [key, values] of Object.entries(fields)) {
+        if (values.includes(old[group][key])) delete old[group][key];
+      }
+    }
+    save(OLD_SETTINGS_KEY, null);
+    return old;
   }
 
   /** Call `listener(change)` after every change; returns a function that unsubscribes. */
@@ -123,8 +154,26 @@ export class SettingsStore {
     return copy(this.values);
   }
 
+  /** Only the settings that differ from the defaults, and the local changes. */
+  changes() {
+    const changed = {};
+    for (const [group, fields] of Object.entries(this.values)) {
+      if (group === LOCAL_KEY) {
+        if (fields.length) changed[group] = copy(fields);
+        continue;
+      }
+      const defaults = this.defaults[group] || {};
+      for (const [key, value] of Object.entries(fields)) {
+        if (JSON.stringify(value) === JSON.stringify(defaults[key])) continue;
+        changed[group] = changed[group] || {};
+        changed[group][key] = value;
+      }
+    }
+    return changed;
+  }
+
   _changed(change) {
-    save(SETTINGS_KEY, this.values);
+    save(SETTINGS_KEY, this.changes());
     for (const listener of this._listeners) listener(change);
   }
 }

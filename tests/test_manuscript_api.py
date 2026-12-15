@@ -138,7 +138,8 @@ def test_local_formatting_is_carried_over_an_edit(client) -> None:
     ).get_json()
     changes = {change["scope"]: change for change in answer["settings"]["local_changes"]}
     assert changes["paragraph"]["block"] == last + 1, "the paragraphs below moved down by one"
-    assert "text" not in changes, "the bold word went to the second half, which is a new paragraph"
+    assert changes["text"]["block"] == body + 1, "the bold word is in the second half now, and so is its formatting"
+    assert (changes["text"]["start"], changes["text"]["end"]) == (start, start + 3)
 
     answer = client.post(
         "/api/paragraph/replace",
@@ -204,7 +205,60 @@ def test_save_writes_the_file_and_starts_the_history(client, book: Path) -> None
     assert client.get("/api/versions/1").get_json()["markdown"] == MARKDOWN
     state = client.get("/api/workspace").get_json()
     assert state["revision"] == saved["revision"]
-    assert state["settings"]["body"]["size"] > 0, "the settings are stored complete, not as sent"
+    assert state["settings"]["body"]["size"] > 0, "the browser gets the settings complete, however they are stored"
+
+
+def settings_file(book: Path) -> Path:
+    """Return the file in which the settings of ``book`` are kept."""
+    return book.parent / ".aksharamudra" / book.name / "settings.json"
+
+
+def test_only_changed_settings_are_kept_on_disk(client, book: Path) -> None:
+    boot = client.get("/api/bootstrap").get_json()
+    settings = boot["defaults"]
+    settings["body"]["size"] = 13.0
+    saved = client.put("/api/workspace", json={"markdown": MARKDOWN, "settings": settings, "base": boot["workspace"]["revision"]})
+    assert saved.status_code == 200
+    assert json.loads(settings_file(book).read_text(encoding="utf-8")) == {"stored": "changes", "body": {"size": 13.0}}
+    state = client.get("/api/workspace").get_json()
+    assert state["settings"] == settings, "unpacked, the record is the complete settings again"
+    assert client.get("/api/bootstrap").get_json()["workspace"]["settings"] == settings
+
+
+def test_settings_saved_complete_by_an_earlier_release_follow_a_changed_default(client, book: Path) -> None:
+    boot = client.get("/api/bootstrap").get_json()
+    old = json.loads(json.dumps(boot["defaults"]))
+    old["spacing"]["akshara_stretch"] = 0.0  # the default of the release that saved the file
+    old["body"]["size"] = 13.0  # the user's own choice
+    settings_file(book).parent.mkdir(parents=True)
+    settings_file(book).write_text(json.dumps(old), encoding="utf-8")
+    assert boot["retired_defaults"]["spacing"]["akshara_stretch"] == [0.0]
+    settings = client.get("/api/workspace").get_json()["settings"]
+    assert settings["spacing"]["akshara_stretch"] == boot["defaults"]["spacing"]["akshara_stretch"] == 20.0
+    assert settings["body"]["size"] == 13.0
+
+
+def test_versions_hold_records_and_give_back_complete_settings(client, book: Path) -> None:
+    boot = client.get("/api/bootstrap").get_json()
+    settings = boot["defaults"]
+    settings["body"]["leading"] = 21.0
+    new = MARKDOWN + "\nకొత్త పేరా.\n"
+    client.put("/api/workspace", json={"markdown": new, "settings": settings, "base": boot["workspace"]["revision"]})
+    newest = client.get("/api/versions").get_json()["versions"][0]["id"]
+    assert client.get(f"/api/versions/{newest}").get_json()["settings"] == settings
+    restored = client.post(f"/api/versions/{newest}/restore", json={"markdown": new, "settings": settings}).get_json()
+    assert restored["settings"] == settings
+
+
+def test_a_conflict_answers_with_complete_settings(client, book: Path) -> None:
+    boot = client.get("/api/bootstrap").get_json()
+    settings = boot["defaults"]
+    settings["body"]["size"] = 13.0
+    saved = client.put("/api/workspace", json={"markdown": MARKDOWN, "settings": settings, "base": boot["workspace"]["revision"]}).get_json()
+    book.write_text("# వేరే ప్రోగ్రామ్\n", encoding="utf-8")
+    answer = client.put("/api/workspace", json={"markdown": MARKDOWN + "నాది\n", "settings": settings, "base": saved["revision"]})
+    assert answer.status_code == 409
+    assert answer.get_json()["state"]["settings"] == settings
 
 
 def test_save_conflict_answers_409_with_the_file(client, book: Path) -> None:

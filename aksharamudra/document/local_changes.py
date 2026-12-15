@@ -20,6 +20,7 @@ from typing import Any, Mapping, Sequence
 from ..fonts.registry import FontRegistry
 from ..local import ANCHOR_LENGTH, PARAGRAPH, TEXT, LocalChange, clean_values
 from .model import Block, Document, InlineRun
+from .offsets import OffsetMap
 
 
 def _pairs(values: Mapping[str, Any]) -> tuple[tuple[str, Any], ...]:
@@ -139,6 +140,90 @@ class LocalChangeApplier:
         return runs
 
 
+class EditedParagraph:
+    """Carries the local changes of one paragraph over an edit of its text.
+
+    The edit replaced the paragraph by ``pieces``: one paragraph (the usual
+    case), several (the user split it with a blank line) or none (it was
+    deleted).  The rules, which are those of an ordinary text editor:
+
+    * **Text formatting follows its text.**  Text typed in front moves it
+      along; after a split it is on the paragraph that now holds that text,
+      and a formatted stretch cut by the split is formatted in both.  Text
+      typed *inside* a formatted stretch takes the formatting too.  If less
+      than half of the stretch survived, it was retyped and the formatting
+      is dropped.
+    * **Paragraph formatting stays with the paragraph's text.**  After a
+      split every piece made mostly of the old text keeps it (two halves of
+      a centred paragraph are both centred), a newly typed paragraph does
+      not get it.  "Start on a new page" stays with the first such piece
+      only: one page break must not become two.
+    """
+
+    #: Paragraph properties that only the first piece of a split keeps.
+    FIRST_PIECE_ONLY = frozenset({"starts_page"})
+
+    def __init__(self, old_text: str, pieces: Sequence[tuple[int, str]]) -> None:
+        """``pieces`` are the ``(paragraph number, text)`` that took the paragraph's place."""
+        self.old_text = old_text
+        self.pieces = list(pieces)
+        #: Where each piece begins in the pieces joined by a newline.
+        self.starts: list[int] = []
+        position = 0
+        for _, text in self.pieces:
+            self.starts.append(position)
+            position += len(text) + 1
+        self.offsets = OffsetMap(old_text, "\n".join(text for _, text in self.pieces))
+
+    def carry(self, change: LocalChange) -> list[LocalChange]:
+        """Return ``change`` as it applies after the edit: no, one or several changes."""
+        if not self.pieces:
+            return []
+        if change.scope == PARAGRAPH:
+            return self._carry_paragraph(change)
+        return self._carry_text(change)
+
+    # ------------------------------------------------------------------ internal
+
+    def _carry_text(self, change: LocalChange) -> list[LocalChange]:
+        """Move a text change to where its characters are now."""
+        start, end = max(0, change.start), min(change.end, len(self.old_text))
+        stretches = self.offsets.kept(start, end)
+        survived = sum(high - low for low, high in stretches)
+        if start >= end or survived * 2 < end - start:
+            return []
+        carried: list[LocalChange] = []
+        for (index, text), begins in zip(self.pieces, self.starts):
+            inside = [
+                (max(low, begins), min(high, begins + len(text)))
+                for low, high in stretches
+                if low < begins + len(text) and high > begins
+            ]
+            if inside:
+                # From the first to the last surviving character: what was typed between them is formatted too.
+                carried.append(
+                    replace(change, block=index, start=inside[0][0] - begins, end=inside[-1][1] - begins, anchor=text[:ANCHOR_LENGTH])
+                )
+        return carried
+
+    def _carry_paragraph(self, change: LocalChange) -> list[LocalChange]:
+        """Keep a paragraph change on the pieces that hold the paragraph's text."""
+        if len(self.pieces) == 1:
+            index, text = self.pieces[0]
+            return [replace(change, block=index, anchor=text[:ANCHOR_LENGTH])]
+        shares = [self.offsets.kept_within(begins, begins + len(text)) for (_, text), begins in zip(self.pieces, self.starts)]
+        heirs = [number for number, (_, text) in enumerate(self.pieces) if text and shares[number] * 2 >= len(text)]
+        if not heirs:
+            heirs = [max(range(len(self.pieces)), key=lambda number: (shares[number], -number))]
+        carried: list[LocalChange] = []
+        for position, number in enumerate(heirs):
+            index, text = self.pieces[number]
+            values = change.values if position == 0 else {k: v for k, v in change.values.items() if k not in self.FIRST_PIECE_ONLY}
+            if values:
+                carried.append(replace(change, block=index, anchor=text[:ANCHOR_LENGTH], values=dict(values)))
+        return carried
+
+
 class LocalChangeEditor:
     """Edits the list of local changes on behalf of the user interface."""
 
@@ -190,14 +275,21 @@ class LocalChangeEditor:
         ``self.document`` is the manuscript before the edit and ``edited``
         the manuscript after it; the edit replaced that one paragraph by
         zero, one or several paragraphs.  Changes on other paragraphs keep
-        their text and only move.  On the edited paragraph, paragraph
-        formatting stays (unless the paragraph was deleted), and formatting
-        of a stretch of text stays if that text is still there — it follows
-        the text to its new position — and is dropped if it was retyped.
+        their text and only move.  On the edited paragraph the formatting
+        follows the text it was put on (see :class:`EditedParagraph`): to a
+        new position, and across a split into the paragraph that now holds
+        that text.  It is dropped where the paragraph or the text is gone.
+
+        An edit can reach beyond its own paragraph (typing an opening code
+        fence swallows the paragraphs below).  The changes are then looked
+        up again by their anchors, and those that cannot be placed are kept
+        unplaced, as after any other change of the manuscript.
         """
         added = len(edited.blocks) - len(self.document.blocks)
-        old_text = self.document.blocks[block].text
-        new_text = edited.blocks[block].text if added >= 0 and block < len(edited.blocks) else None
+        if not self._edit_stayed_inside(block, added, edited):
+            return self._rebase_by_anchor(changes, block, edited)
+        pieces = [(index, edited.blocks[index].text) for index in range(block, block + added + 1)]
+        paragraph = EditedParagraph(self.document.blocks[block].text, pieces)
         result: list[LocalChange] = []
         for change in changes:
             index = self.locator.find(change)
@@ -208,27 +300,42 @@ class LocalChangeEditor:
             elif index > block:
                 moved = index + added
                 result.append(replace(change, block=moved, anchor=edited.blocks[moved].text[:ANCHOR_LENGTH]))
-            elif new_text is not None:
-                kept = self._follow(change, old_text, new_text)
-                if kept is not None:
-                    result.append(replace(kept, block=block, anchor=new_text[:ANCHOR_LENGTH]))
+            else:
+                result.extend(paragraph.carry(change))
         return result
 
     # ------------------------------------------------------------------ internal
 
-    @staticmethod
-    def _follow(change: LocalChange, old_text: str, new_text: str) -> LocalChange | None:
-        """Return ``change`` moved to where its text is in ``new_text`` (``None`` if it is gone)."""
-        if change.scope == PARAGRAPH:
-            return change
-        selected = old_text[change.start:change.end]
-        if not selected:
-            return None
-        places = [match for match in range(len(new_text)) if new_text.startswith(selected, match)]
-        if not places:
-            return None
-        start = min(places, key=lambda place: abs(place - change.start))
-        return replace(change, start=start, end=start + len(selected))
+    def _edit_stayed_inside(self, block: int, added: int, edited: Document) -> bool:
+        """True if the edit changed paragraph ``block`` and nothing else.
+
+        ``added`` is how many paragraphs the manuscript gained (-1 for a
+        deleted paragraph).  Every other paragraph must still be there with
+        its text, before the edited one in place and after it moved by
+        ``added``.
+        """
+        before, after = self.document.blocks, edited.blocks
+        if added < -1 or not 0 <= block < len(before):
+            return False
+        if any(before[index].text != after[index].text for index in range(block)):
+            return False
+        return all(before[index].text == after[index + added].text for index in range(block + 1, len(before)))
+
+    def _rebase_by_anchor(self, changes: Sequence[LocalChange], block: int, edited: Document) -> list[LocalChange]:
+        """Carry the changes over an edit that restructured the manuscript.
+
+        Nothing is known about which paragraph became which, so each change
+        is found again by the first characters of its paragraph.  Text
+        formatting on the edited paragraph is dropped: its positions cannot
+        be trusted any more.
+        """
+        current: list[LocalChange] = []
+        for change in changes:
+            index = self.locator.find(change)
+            if index == block and change.scope == TEXT:
+                continue
+            current.append(change if index is None else replace(change, block=index, anchor=self._anchor(index)))
+        return LocalChangeEditor(edited).normalise(current)
 
     def _anchor(self, index: int) -> str:
         """Return the characters that identify paragraph ``index``."""

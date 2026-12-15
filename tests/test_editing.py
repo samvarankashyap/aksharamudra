@@ -315,11 +315,90 @@ def test_changes_on_a_deleted_paragraph_go_with_it() -> None:
     assert kept == []
 
 
-def test_a_split_keeps_formatting_on_the_first_half() -> None:
+def test_a_split_keeps_text_formatting_on_both_halves() -> None:
     before = parse(PLAIN)
     text = before.blocks[1].text
     early = change(before, TEXT, 1, 0, len("రెండో"), bold=True)
     late_start = text.index("బలమైన")
     late = change(before, TEXT, 1, late_start, late_start + len("బలమైన"), italic=True)
     after, kept = rebased("రెండో పేరా లో\n\nబలమైన మాట ఉంది.", [early, late])
-    assert [(item.block, item.start, item.end) for item in kept] == [(1, 0, len("రెండో"))]
+    assert [(item.block, item.start, item.end) for item in kept] == [(1, 0, len("రెండో")), (2, 0, len("బలమైన"))]
+    assert after.blocks[2].text[kept[1].start:kept[1].end] == "బలమైన"
+    assert kept[1].anchor == after.blocks[2].text[:ANCHOR_LENGTH] and dict(kept[1].values) == {"italic": True}
+
+
+def test_a_formatted_stretch_cut_by_a_split_is_formatted_in_both_paragraphs() -> None:
+    before = parse(PLAIN)
+    text = before.blocks[1].text
+    start, end = text.index("లో"), text.index("బలమైన") + len("బలమైన")
+    after, kept = rebased("రెండో పేరా లో\n\nబలమైన మాట ఉంది.", [change(before, TEXT, 1, start, end, bold=True)])
+    assert [after.blocks[item.block].text[item.start:item.end] for item in kept] == ["లో", "బలమైన"]
+    assert [item.block for item in kept] == [1, 2]
+
+
+def test_a_paragraph_typed_in_front_leaves_the_formatting_on_the_old_text() -> None:
+    before = parse(PLAIN)
+    text = before.blocks[1].text
+    start = text.index("బలమైన")
+    centred = change(before, PARAGRAPH, 1, alignment="center")
+    bold = change(before, TEXT, 1, start, start + len("బలమైన"), bold=True)
+    after, kept = rebased("కొత్త పేరా.\n\n" + text, [centred, bold])
+    assert [(item.scope, item.block) for item in kept] == [(PARAGRAPH, 2), (TEXT, 2)]
+    assert (kept[1].start, kept[1].end) == (start, start + len("బలమైన"))
+    assert all(item.anchor == after.blocks[2].text[:ANCHOR_LENGTH] for item in kept)
+
+
+def test_a_paragraph_typed_after_does_not_take_the_formatting() -> None:
+    before = parse(PLAIN)
+    centred = change(before, PARAGRAPH, 1, alignment="center")
+    _, kept = rebased(before.blocks[1].text + "\n\nతరువాత కొత్త పేరా.", [centred])
+    assert [item.block for item in kept] == [1]
+
+
+def test_both_halves_of_a_split_keep_the_paragraph_formatting() -> None:
+    before = parse(PLAIN)
+    styled = change(before, PARAGRAPH, 1, alignment="center", starts_page=True)
+    _, kept = rebased("రెండో పేరా లో\n\nబలమైన మాట ఉంది.", [styled])
+    assert [(item.block, dict(item.values)) for item in kept] == [
+        (1, {"alignment": "center", "starts_page": True}),
+        (2, {"alignment": "center"}),  # one page break must not become two
+    ]
+
+
+def test_a_page_break_alone_stays_with_the_first_half() -> None:
+    before = parse(PLAIN)
+    _, kept = rebased("రెండో పేరా లో\n\nబలమైన మాట ఉంది.", [change(before, PARAGRAPH, 1, starts_page=True)])
+    assert [item.block for item in kept] == [1]
+
+
+def test_text_typed_inside_a_formatted_stretch_is_formatted_too() -> None:
+    before = parse(PLAIN)
+    text = before.blocks[1].text
+    start, end = text.index("బలమైన"), text.index("మాట") + len("మాట")
+    after, (kept,) = rebased(text.replace("బలమైన మాట", "బలమైన తీయని మాట"), [change(before, TEXT, 1, start, end, bold=True)])
+    assert after.blocks[1].text[kept.start:kept.end] == "బలమైన తీయని మాట"
+
+
+def test_formatting_stays_on_the_right_one_of_a_repeated_word() -> None:
+    markdown = "ఒకటి.\n\nరామ వచ్చాడు. రామ నవ్వాడు. రామ వెళ్ళాడు.\n"
+    before = parse(markdown)
+    text = before.blocks[1].text
+    third = text.rindex("రామ")
+    front = "ముందు చాలా పొడవైన కొత్త వాక్యం ఒకటి. "
+    after = parse(ManuscriptEditor(markdown, before).replace(1, front + text))
+    (kept,) = LocalChangeEditor(before).rebase([change(before, TEXT, 1, third, third + 3, bold=True)], 1, after)
+    assert kept.start == third + len(front)
+
+
+def test_an_edit_that_swallows_the_paragraphs_below_does_not_fail() -> None:
+    before = parse(PLAIN)
+    first = change(before, PARAGRAPH, 0, alignment="right")
+    third = change(before, PARAGRAPH, 2, alignment="center")
+    bold = change(before, TEXT, 1, 0, 5, bold=True)
+    # An opening code fence turns everything below into one code block.
+    after = parse(ManuscriptEditor(PLAIN, before).replace(1, "```"))
+    assert len(after.blocks) < len(before.blocks)
+    kept = LocalChangeEditor(before).rebase([first, third, bold], 1, after)
+    assert all(item.block >= 0 for item in kept)
+    assert [item.block for item in kept if item.scope == PARAGRAPH and item.anchor == first.anchor] == [0]
+    assert not [item for item in kept if item.scope == TEXT], "positions in a restructured paragraph cannot be trusted"

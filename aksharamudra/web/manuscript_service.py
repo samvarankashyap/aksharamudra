@@ -6,6 +6,12 @@
 * the manuscript file on disk — saving to it and its version history
   (only when the application was started on a file).
 
+Settings cross this class in two forms.  The browser sends and receives
+them complete.  On disk they are records of what differs from the defaults
+(see :mod:`aksharamudra.settings_record`), so that a manuscript saved today
+still gets the better defaults of tomorrow.  The service packs on the way
+in and unpacks on the way out; the workspace stores what it is given.
+
 Like :class:`~aksharamudra.web.service.PreviewService` it knows nothing
 about HTTP; :mod:`aksharamudra.web.manuscript_api` puts it on the web.
 """
@@ -14,8 +20,9 @@ from __future__ import annotations
 
 from ..document.editing import ManuscriptEditor
 from ..document.local_changes import LocalChangeEditor
-from ..errors import SettingsError
+from ..errors import FileConflictError, SettingsError
 from ..pipeline import Typesetter
+from ..settings_record import SettingsRecord
 from ..workspace.workspace import Workspace
 from .inputs import read_manuscript, read_number, read_settings
 
@@ -27,6 +34,7 @@ class ManuscriptService:
         """``workspace`` is the manuscript file being edited, if there is one."""
         self.typesetter = typesetter
         self.workspace = workspace
+        self.record = SettingsRecord()
 
     # ------------------------------------------------------------------ paragraphs
 
@@ -70,16 +78,18 @@ class ManuscriptService:
 
     def describe(self) -> dict | None:
         """Return the state of the manuscript file, or ``None`` if there is none."""
-        return self.workspace.state() if self.workspace else None
+        return self._opened(self.workspace.state()) if self.workspace else None
 
     def state(self) -> dict:
         """Return the manuscript file as it is on disk now."""
-        return self._workspace().state()
+        return self._opened(self._workspace().state())
 
     def save(self, markdown: object, settings_data: object, base: object = None) -> dict:
         """Write the manuscript into its file and record the state in the history."""
         settings, _ = read_settings(settings_data)
-        return self._workspace().save(read_manuscript(markdown), settings.to_dict(), self._revision(base))
+        workspace = self._workspace()
+        text, revision = read_manuscript(markdown), self._revision(base)
+        return self._unless_conflict(lambda: workspace.save(text, self.record.pack(settings), revision))
 
     # ----------------------------------------------------------------- the history
 
@@ -90,13 +100,15 @@ class ManuscriptService:
     def save_version(self, markdown: object, settings_data: object, note: object = "", base: object = None) -> dict:
         """Save the present state as a version to keep."""
         settings, _ = read_settings(settings_data)
-        return self._workspace().save_version(
-            read_manuscript(markdown), settings.to_dict(), str(note or ""), self._revision(base)
+        workspace = self._workspace()
+        text, revision = read_manuscript(markdown), self._revision(base)
+        return self._unless_conflict(
+            lambda: workspace.save_version(text, self.record.pack(settings), str(note or ""), revision)
         )
 
     def version(self, number: int) -> dict:
         """Return one version with its text and settings."""
-        return self._workspace().version(number)
+        return self._opened(self._workspace().version(number))
 
     def set_note(self, number: int, note: object) -> dict:
         """Change the note of a version."""
@@ -109,10 +121,25 @@ class ManuscriptService:
     def restore(self, number: int, markdown: object = None, settings_data: object = None) -> dict:
         """Bring a version back, after saving the present state."""
         present = read_manuscript(markdown) if markdown is not None else None
-        settings = read_settings(settings_data)[0].to_dict() if settings_data is not None else None
-        return self._workspace().restore(number, present, settings)
+        settings = self.record.pack(read_settings(settings_data)[0]) if settings_data is not None else None
+        return self._opened(self._workspace().restore(number, present, settings))
 
     # ------------------------------------------------------------------ internal
+
+    def _opened(self, answer: dict) -> dict:
+        """Return a workspace answer with its stored settings unpacked for the browser."""
+        if "settings" not in answer:
+            return answer
+        settings = self.record.unpack(answer["settings"])
+        return {**answer, "settings": settings.to_dict() if settings is not None else None}
+
+    def _unless_conflict(self, write):
+        """Run ``write``; if the file changed on disk, pass the refusal on with settings the browser can read."""
+        try:
+            return write()
+        except FileConflictError as error:
+            error.state = self._opened(error.state)
+            raise
 
     def _workspace(self) -> Workspace:
         """Return the workspace, or explain that there is none."""

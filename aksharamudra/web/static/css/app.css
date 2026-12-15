@@ -467,3 +467,40 @@ input:focus, select:focus, textarea:focus, .viewport:focus { outline: 2px solid 
 .diff-line.removed { background: #fbe3dc; text-decoration: line-through; text-decoration-color: rgba(166, 58, 27, .45); }
 .diff-line.same { color: var(--ink-soft); }
 .diff-op { flex: none; width: 10px; font-family: var(--mono-font); text-decoration: none; }
+
+/* ------------------------------------------------------------ narrow windows */
+
+/* Nothing in the two bars breaks inside itself: a label is whole or absent. */
+.brand-name, .export-label, .button, .page-indicator, .busy { white-space: nowrap; }
+.brand, .save-status, .topbar-actions > *, .stage-tools > * { flex: none; }
+.stage-tools > .spacer { flex: 1 1 0; }
+
+/* The preview bar is as wide as the preview, not as the window, so its rules
+   go by its own width.  What matters least gives way first: the hint is cut
+   short, then hidden; then the timing goes. */
+.stage { container: stage / inline-size; }
+.stage-tools { min-width: 0; overflow: hidden; }
+.stage-tools > .stage-hint,
+.stage-tools > .timing { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.stage-tools > .stage-hint { flex: 0 1000 auto; }
+.stage-tools > .timing { flex: 0 1 auto; }
+@container stage (max-width: 900px) {
+  .stage-hint { display: none; }
+}
+@container stage (max-width: 470px) {
+  .timing { display: none; }
+}
+
+/* The top bar: when one row cannot hold everything, the buttons take a row
+   of their own under the name of the manuscript, instead of wrapping
+   wherever the window happens to end. */
+@media (max-width: 1240px) {
+  .topbar { flex-wrap: wrap; row-gap: 6px; }
+  .topbar-actions { flex: 1 0 100%; row-gap: 6px; }
+}
+@media (max-width: 760px) {
+  .topbar-actions { gap: 4px; }
+  .topbar-actions .divider, .export-label { display: none; }
+  .topbar-actions .button { padding: 5px 7px; }
+  .topbar-actions .button.icon { padding: 2px 5px; }
+}

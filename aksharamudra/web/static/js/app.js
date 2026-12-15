@@ -95,7 +95,7 @@ class App {
     this.sample = boot.sample;
     /** The manuscript file the server edits, or null when it was started without one. */
     this.workspace = boot.workspace || null;
-    this.store = new SettingsStore(boot.defaults);
+    this.store = new SettingsStore(boot.defaults, boot.retired_defaults);
     const adopted = this.openWorkspace();
     this.panel = new SettingsPanel(this.elements["settings-form"], boot.schema, this.store, {
       fonts: boot.fonts,
