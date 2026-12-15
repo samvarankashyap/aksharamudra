@@ -5,8 +5,9 @@ its own family folder.
 
 * Ramabhadra and Noto Sans Symbols 2 are openly licensed (SIL OFL 1.1). Their
   licence text is next to them.
-* JIMS is **not** openly licensed. The two JIMS files are a local copy for use
-  on this machine and must not be passed on. Read the JIMS section below before
+* JIMS is **not** openly licensed (freeware, all rights reserved) and is not
+  covered by the project's Apache licence. Its two files are in the repository
+  by decision of the repository's owner. Read the JIMS section below before
   sharing or publishing this folder.
 
 Downloaded and verified on 2026-12-15. All values below were read from the font
@@ -20,10 +21,9 @@ files themselves with fontTools 4.69.1; shaping was checked with HarfBuzz 15.0.0
 | `Ramabhadra/OFL.txt` | (licence text for Ramabhadra) | | | SIL OFL 1.1 | `0c922e2d65050677c26ae8dc501bc9ad3e0059c4b10df2fc9717d7bdacdfeb6d` |
 | `NotoSansSymbols2/NotoSansSymbols2-Regular.ttf` | Noto Sans Symbols 2 | Regular | `NotoSansSymbols2-Regular` | SIL OFL 1.1 | `7d5fb73b7ca67a6798101741f5d280a3d016a56a197afcd4199dbb57b4b82a21` |
 | `NotoSansSymbols2/OFL.txt` | (licence text for Noto Sans Symbols 2) | | | SIL OFL 1.1 | `b118dd41337806a5d4797052c77caf3bd096aed783e5eb21b4d11154351e1ac0` |
-| `JIMS/JIMS.otf` | JIMS | Regular | `JIMS` | no open licence: freeware, all rights reserved; local use only | `779b6de3efaa74f4d31a2209680a3e9a639d81124f6d419c052c0830ed631401` |
-| `JIMS/JIMSItalic.otf` | JIMS | Italic | `JIMS-Italic` | no open licence: freeware, all rights reserved; local use only | `bc0d6bec17a60a9725deaea3712d1c2be39f11bb51761f6e053b5338783e666c` |
-| `JIMS/README.md` | (licence status of JIMS and how to fetch it again) | | | | |
-| `JIMS/.gitignore` | (keeps the JIMS font files out of version control) | | | | |
+| `JIMS/JIMS.otf` | JIMS | Regular | `JIMS` | no open licence: freeware, all rights reserved | `779b6de3efaa74f4d31a2209680a3e9a639d81124f6d419c052c0830ed631401` |
+| `JIMS/JIMSItalic.otf` | JIMS | Italic | `JIMS-Italic` | no open licence: freeware, all rights reserved | `bc0d6bec17a60a9725deaea3712d1c2be39f11bb51761f6e053b5338783e666c` |
+| `JIMS/README.md` | (licence status of JIMS and where it comes from) | | | | |
 
 Verify with:
 
@@ -35,7 +35,7 @@ sha256sum -c <<'EOF'
 7d5fb73b7ca67a6798101741f5d280a3d016a56a197afcd4199dbb57b4b82a21  NotoSansSymbols2/NotoSansSymbols2-Regular.ttf
 b118dd41337806a5d4797052c77caf3bd096aed783e5eb21b4d11154351e1ac0  NotoSansSymbols2/OFL.txt
 EOF
-# The JIMS files are git-ignored and can be absent on a fresh checkout:
+# The JIMS files can be absent (a copy of the project made without them):
 sha256sum -c --ignore-missing <<'EOF'
 779b6de3efaa74f4d31a2209680a3e9a639d81124f6d419c052c0830ed631401  JIMS/JIMS.otf
 bc0d6bec17a60a9725deaea3712d1c2be39f11bb51761f6e053b5338783e666c  JIMS/JIMSItalic.otf
@@ -111,12 +111,12 @@ https://github.com/google/fonts/tree/main/ofl/notosanssymbols2
 * Use it only for characters the main font lacks. Its ASCII digits and asterisk
   are unusually wide (advance about 1.1 em) and are not meant for running text.
 
-## JIMS: a local copy, not openly licensed
+## JIMS: not openly licensed
 
 The Telugu font "JIMS" was requested for this project. `JIMS/JIMS.otf` and
 `JIMS/JIMSItalic.otf` are the two files of the ZIP that freetelugufonts.com
-offers as a free download. They were copied into this folder on 2026-12-15 for
-use on this machine. Unlike the other fonts here, JIMS has no open licence:
+offers as a free download. They were copied into this folder, unchanged, on
+2026-12-15. Unlike the other fonts here, JIMS has no open licence:
 
 * What it is: a Telugu Unicode text font designed by Purushoth Kumar Guthula
   (the designer of Ramabhadra), version 1.00 dated 18 March 2018, published on
@@ -136,18 +136,21 @@ use on this machine. Unlike the other fonts here, JIMS has no open licence:
 
 What follows from that:
 
-* Do not publish the two `.otf` files: not in a public repository, not inside
-  an application package or container image, not in an archive of this project
-  that goes to someone else, and not as "fonts for the printer" next to an IDML
-  file. Whoever needs the font can download it from the publisher.
-* `JIMS/.gitignore` keeps the two files out of version control. It guards git
-  only; the other ways of sharing listed above are not guarded by anything.
-* Because the files are git-ignored, a fresh checkout of the project has no
-  JIMS. The application has to work without it.
-* To ask the rights holder for a redistribution permission, use the contact
-  page of the publisher: https://www.telugufonts.in/contact.php
+* The two `.otf` files are in this repository by decision of the repository's
+  owner. They are not covered by the project's Apache licence, and all rights
+  in them remain with their owner. A rights holder who wants them removed can
+  open an issue on the repository.
+* The application does not pass JIMS on by itself: an exported package holds
+  only fonts that have a licence file beside them, and names JIMS in its
+  README as a font to install separately. Keep it that way: do not put a
+  licence file into `JIMS/`.
+* Anyone who redistributes this project decides for themselves whether to
+  include `JIMS/`. The application has to work without it, and does: body
+  text is then set in Ramabhadra.
+* To ask the rights holder about redistribution, use the contact page of the
+  publisher: https://www.telugufonts.in/contact.php
 
-To fetch JIMS again (fresh checkout, or to compare with the publisher's copy):
+To fetch JIMS from the publisher (to compare, or after removing it):
 
 ```bash
 mkdir -p fonts/JIMS && cd fonts/JIMS

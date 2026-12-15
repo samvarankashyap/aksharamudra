@@ -25,12 +25,6 @@ python3 -m venv .venv
 .venv/bin/python run.py --port 5050        # then open http://127.0.0.1:5050/
 ```
 
-**The text font is not in the repository.** The book's default text font is
-JIMS, which is free to download but may not be redistributed, so a fresh clone
-does not contain it and sets body text in Ramabhadra instead (everything still
-works). To get the intended look, fetch JIMS once, as described in
-[`fonts/JIMS/README.md`](fonts/JIMS/README.md), and restart the application.
-See [Fonts](#fonts).
 
 `run.py` opens `chivari_adugu.md`. To work on another book:
 
@@ -114,8 +108,10 @@ book.md
 .aksharamudra/book.md/objects/          their texts
 ```
 
-Each version is a full copy of the manuscript and of the settings (which hold
-the local formatting).
+Each version is a full copy of the manuscript, with its settings (which hold
+the local formatting). Settings are stored as *what differs from the
+defaults*, so a setting you never touched follows the default of the release
+you are running, also for a manuscript saved long ago.
 
 * The application saves automatically. One automatic version absorbs the
   saves of about ten minutes, then the next begins; the newest 200 are kept.
@@ -167,26 +163,26 @@ To render the story at every preset, PDF and IDML:
 .venv/bin/python -m aksharamudra render chivari_adugu.md --size all --preset-type -o output/all_sizes
 ```
 
-`output/` is not kept in the repository: the files are made from the sources,
-and the PDFs carry glyphs of the fonts they were set in.
+`output/` is not kept in the repository: the files are made from the sources.
 
 ## Fonts
 
 Put font files in `fonts/`, one folder per family, and restart the application.
 
-| Family | Licence | In the repository | Used for |
+| Family | Licence | In an exported package | Used for |
 |---|---|---|---|
 | **Ramabhadra** | SIL OFL 1.1 | yes | headings; body text when JIMS is absent |
 | **Noto Sans Symbols 2** | SIL OFL 1.1 | yes | ornaments such as ✦ |
-| **JIMS** Regular and Italic | free to use, all rights reserved | **no** | body text (the default) |
+| **JIMS** Regular and Italic | freeware, all rights reserved | **no** | body text (the default) |
 
-JIMS has no open licence, so its two font files are kept out of version
-control (`fonts/JIMS/.gitignore`) and are never put into an exported package.
-[`fonts/JIMS/README.md`](fonts/JIMS/README.md) tells how to download them from
-the publisher and gives their checksums. Any other openly licensed Telugu font
-(Mandali, NTR, Noto Serif Telugu, …) can be dropped into `fonts/` and chosen
-in the Book tab; the first one found of JIMS, Mandali, NTR, Noto Serif Telugu,
-Noto Sans Telugu becomes the default text font.
+JIMS is not open source: it is free to use, but no licence comes with it, and
+it is not covered by this project's Apache licence. Its files are in the
+repository so that a clone sets the book as designed; they are never put into
+an exported package. [`fonts/JIMS/README.md`](fonts/JIMS/README.md) has the
+details. Without the JIMS files the application sets body text in Ramabhadra.
+Any openly licensed Telugu font (Mandali, NTR, Noto Serif Telugu, …) can be
+dropped into `fonts/` and chosen in the Book tab; the first one found of JIMS,
+Mandali, NTR, Noto Serif Telugu, Noto Sans Telugu is the default text font.
 [`fonts/README.md`](fonts/README.md) has the sources, checksums and licence
 notes of everything in the folder.
 
@@ -221,14 +217,14 @@ Markdown ─► parser ─► analyzer ─► local changes ─► akshara token
 ## Tests
 
 ```bash
-.venv/bin/python -m pytest -q          # 729 tests, about 16 seconds
+.venv/bin/python -m pytest -q          # 770 tests, about 16 seconds
 .venv/bin/python scripts/check_source.py
 ```
 
 The tests use their own frozen copy of the story, `tests/data/chivari_adugu.md`,
 because the copy in the project root is a working file that the application
 edits. Four tests expect JIMS to be the text font and are skipped (with a
-reason) on a checkout that does not have it.
+reason) where the JIMS files have been removed.
 
 `scripts/check_source.py` enforces one rule of this code base: invisible
 characters (zero-width joiners, no-break spaces, line separators) are written
@@ -243,14 +239,14 @@ tests/                   the test suite; tests/data/ holds its frozen manuscript
 scripts/check_source.py  the invisible-character check
 docs/TECH_STACK.md       why the stack is what it is
 CHECKLIST.md             what was asked for, and the state of each item
+LICENSE, NOTICE          Apache License 2.0, and what it does not cover
 chivari_adugu.md         the story the project was built around
 chivari_adugu.pdf        the browser-made PDF the work started from, for comparison
 run.py                   starts the web application on the story
 ```
 
-Not in the repository: `.venv/`, `output/` (rendered books),
-`.aksharamudra/` (editing history kept beside a manuscript) and the JIMS font
-files.
+Not in the repository: `.venv/`, `output/` (rendered books) and
+`.aksharamudra/` (editing history kept beside a manuscript).
 
 ## Not verified
 
@@ -279,8 +275,11 @@ files.
 * In the Manuscript tab the text is plain Markdown: a single new line inside a
   paragraph is only a space. Write a line break there as a backslash at the
   end of the line (the in-place editor does this for you).
-* Local formatting on text that is retyped is dropped; formatting on text that
-  only moved within its paragraph follows it.
+* Local formatting follows its text through an in-place edit: to a new
+  position, and across a split into the paragraph that now holds it. It is
+  dropped when more than half of the formatted text was retyped. Edits made in
+  the Manuscript tab are not tracked this way: there a paragraph is found
+  again by its first 32 characters.
 * Tables are set as plain paragraphs; images and footnotes are not supported.
 * *Open .md…* in the browser loads a copy that the browser holds. Only the file
   named with `--manuscript` is saved to disk and versioned.
@@ -289,12 +288,17 @@ files.
 
 ## Licences
 
-* No licence has been chosen yet for the project's own code and documents.
-  Until one is added, the usual copyright rules apply to them.
+* The project's own code and documents: **Apache License 2.0** (see
+  [`LICENSE`](LICENSE) and [`NOTICE`](NOTICE)).
+
+Not covered by that licence, each under its own terms:
+
 * `chivari_adugu.md` (and its copies `chivari_adugu.pdf` and
   `tests/data/chivari_adugu.md`) is a short story that belongs to its author.
   It is here as the manuscript the software is tested on.
 * Ramabhadra and Noto Sans Symbols 2: SIL Open Font License 1.1 (the licence
   text is next to each font).
+* JIMS: freeware, all rights reserved by its publisher; see
+  [`fonts/JIMS/README.md`](fonts/JIMS/README.md).
 * pdf.js, in `aksharamudra/web/static/vendor/pdfjs/`: Apache License 2.0 (the
   licence text is in that folder).

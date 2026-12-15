@@ -1,0 +1,17 @@
+Akshara Mudra
+Copyright 2026 Samvaran Kashyap
+
+Licensed under the Apache License, Version 2.0 (see LICENSE).
+
+This repository also holds works that are NOT covered by that licence and
+keep their own terms:
+
+* fonts/Ramabhadra/ and fonts/NotoSansSymbols2/ - SIL Open Font License 1.1
+  (the licence text is beside each font).
+* fonts/JIMS/ - the font JIMS, Copyright (c) 2018 Telugfonts.in, Hyderabad,
+  India. All rights reserved. Included unchanged; see fonts/JIMS/README.md.
+* aksharamudra/web/static/vendor/pdfjs/ - pdf.js, Copyright Mozilla
+  Foundation, Apache License 2.0 (the licence text is in that folder).
+* chivari_adugu.md, chivari_adugu.pdf and tests/data/chivari_adugu.md - a
+  short story that belongs to its author; it is the manuscript the software
+  is tested on.

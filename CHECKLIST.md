@@ -23,7 +23,7 @@ Legend: `[x]` done and tested · `[~]` done, with a stated limit · `[ ]` not do
 - [x] Settings: 17 groups, 116 typed fields, schema for the UI, validation (`settings.py`)
 - [x] Publication sizes: 22 presets — Indian Crown/Demy/Royal fractions, ISO, UK and US trade (`data/page_sizes.json`)
 - [~] Indian sizes are trade conventions, not a standard: confirm the trim with the printer
-- [x] Fonts folder: Ramabhadra (OFL), JIMS (free, not redistributable), Noto Sans Symbols 2 (OFL)
+- [x] Fonts folder: Ramabhadra (OFL), JIMS (freeware, no open licence; never put into a package), Noto Sans Symbols 2 (OFL)
 - [x] Font registry and font face wrapper (`fonts/registry.py`, `fonts/face.py`)
 - [x] Akshara tokenizer: Telugu, Kannada, Devanagari; ZWJ/ZWNJ; word-final pollu option (`text/akshara.py`)
 - [x] HarfBuzz shaper with cache (`fonts/shaper.py`)
@@ -60,23 +60,27 @@ Legend: `[x]` done and tested · `[~]` done, with a stated limit · `[ ]` not do
 - [x] Inline paragraph editing in the preview (double-click), written back to the right lines of the `.md`
 - [x] Autosave into the manuscript file, with conflict detection when another program changed it
 - [x] Version history beside the file: automatic and named versions, compare, go back (`workspace/`)
+- [x] Settings stored as what differs from the defaults, so a changed default reaches old manuscripts (`settings_record.py`)
 - [x] Command line: `python -m aksharamudra render book.md --size demy-1-8 --pdf --idml`
 - [x] The story rendered at every publication size (22 PDFs + 22 IDMLs; `render --size all -o output/all_sizes`, the folder is not kept in git)
 
 ## 5. Quality
 
-- [x] 729 automated tests (`pytest`), about 16 seconds
+- [x] 770 automated tests (`pytest`), about 16 seconds
 - [x] End-to-end tests on `chivari_adugu.md` at every page size, both line breakers
 - [x] Text-extraction check: `pdftotext` output equals the manuscript's words
 - [x] PDF syntax check with qpdf (pikepdf) at every size
 - [x] Visual proofing of rendered pages at several sizes (conjuncts, spacing, page furniture)
 - [~] Browser checks ran in headless Chrome through address-bar hooks; real mouse dragging and
       real key presses (Ctrl+Z, typing with an input method) were not machine-tested
-- [ ] Independent code review
+- [~] Bug exploration run (three independent reviews plus end-to-end checks): fixed so far —
+      formatting lost when a paragraph is split, saved settings freezing old defaults,
+      bars wrapping untidily in narrow windows; the other findings are open
 
 ## 6. Documentation
 
 - [x] `README.md`: how to run, how to use the editor, how the pipeline works, limits
 - [x] `docs/TECH_STACK.md`
 - [x] Font licences: `fonts/README.md`
+- [x] Project licence: Apache 2.0 (`LICENSE`, `NOTICE`)
 - [x] Inline documentation: module, class and function docstrings (enforced by a test)

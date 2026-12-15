@@ -23,12 +23,11 @@ FONTS_DIR = PROJECT_ROOT / "fonts"
 STORY_PATH = Path(__file__).resolve().parent / "data" / "chivari_adugu.md"
 
 
-#: The two JIMS font files.  JIMS may not be redistributed, so it is not in
-#: the repository: a fresh checkout has the folder but not the fonts (see
-#: ``fonts/JIMS/README.md`` for how to fetch them).
+#: The two JIMS font files.  JIMS is not openly licensed, so a copy of the
+#: project may come without them (see ``fonts/JIMS/README.md``).
 JIMS_FILES = (FONTS_DIR / "JIMS" / "JIMS.otf", FONTS_DIR / "JIMS" / "JIMSItalic.otf")
 #: Reason shown for tests skipped on a checkout without JIMS.
-JIMS_MISSING = "needs the JIMS font, which is not in the repository (see fonts/JIMS/README.md)"
+JIMS_MISSING = "needs the JIMS font files, which are absent (see fonts/JIMS/README.md)"
 
 
 def pytest_configure(config: pytest.Config) -> None:

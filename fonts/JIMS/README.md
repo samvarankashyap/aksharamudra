@@ -1,23 +1,27 @@
-# JIMS (not openly licensed: local use only)
+# JIMS (not openly licensed)
 
 `JIMS.otf` and `JIMSItalic.otf` in this folder are the Telugu font JIMS
 (Regular and Italic, by Purushoth Kumar Guthula, version 1.00 of 18 March
 2018). They are the two files of the ZIP that https://freetelugufonts.com/
-offers as a free download, copied here on 2026-12-15 for use on this machine.
+offers as a free download, copied here unchanged on 2026-12-15.
 
-JIMS has no open licence. Its copyright record reads "Copyright (c) 2018,
-Telugfonts.in, Hyderabad, INDIA. All rights reserved." and no licence text
-accompanies it: not in the font, not in the ZIP, not on the publisher's pages.
-The publisher offers it free of charge, so using it is free. Nothing grants the
-right to pass the font files on. Therefore:
+JIMS is **not** open source and is **not** covered by this project's Apache
+licence. Its copyright record reads "Copyright (c) 2018, Telugfonts.in,
+Hyderabad, INDIA. All rights reserved." and no licence text accompanies it:
+not in the font, not in the ZIP, not on the publisher's pages. The publisher
+offers it free of charge.
 
-* Do not publish these two files: not in a public repository, not inside an
-  application package or container image, not in an archive of the project
-  that goes to someone else.
-* `.gitignore` in this folder keeps them out of version control. For the same
-  reason a fresh checkout of the project will not contain them.
+* The two files are kept in this repository, by decision of the repository's
+  owner, so that a fresh clone sets the book in the font it was designed with.
+  All rights in them remain with their owner. If you hold those rights and
+  want the files removed, please open an issue on the repository.
+* The application never copies JIMS into an exported package (`Package` in
+  the editor): a package holds only fonts that have a licence file beside
+  them. The package's README names JIMS as a font to install separately.
+* If you pass this project on, you decide for yourself whether to include
+  this folder. Without it the application sets body text in Ramabhadra.
 
-To fetch the files again from the publisher:
+To fetch the files from the publisher (to compare, or after removing them):
 
 ```bash
 cd fonts/JIMS
@@ -38,5 +42,5 @@ Font names: family `JIMS`; styles `Regular` (full name `JIMS`, PostScript name
 
 See `../README.md` for metrics, coverage and the full licence findings.
 Publisher pages: https://www.telugufonts.in/ (designer's site, download needs
-registration) and https://freetelugufonts.com/ (direct download). To ask for a
-redistribution permission: https://www.telugufonts.in/contact.php
+registration) and https://freetelugufonts.com/ (direct download). To ask the
+rights holder about redistribution: https://www.telugufonts.in/contact.php

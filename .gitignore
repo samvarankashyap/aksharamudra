@@ -8,8 +8,7 @@ __pycache__/
 # manuscript (see "Version history" in README.md). Local working state.
 .aksharamudra/
 
-# Rendered books. Made by `python -m aksharamudra render ...`; the PDFs embed
-# glyphs of whatever fonts were used, including fonts that may not be passed on.
+# Rendered books. Made by `python -m aksharamudra render ...`.
 output/
 
 # Editors and operating systems
